@@ -1,0 +1,3 @@
+local_time,check_id,site,server,ip,status,duration_ms
+2026-11-27T09:30:00.000-06:00,example,Sitio de ejemplo,Servidor A,192.0.2.10,reply,12
+2026-11-27T09:30:00.013-06:00,example,Sitio de ejemplo,Servidor B,192.0.2.11,no_reply,1504

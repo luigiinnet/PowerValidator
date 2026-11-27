@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Power validation</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header><h1>Power validation</h1>
+    <select id="language" aria-label="Idioma / Language">
+      <option value="es">Español</option><option value="en">English</option>
+    </select>
+  </header>
+  <main>
+    <div class="toolbar">
+      <h2 data-text="sites">Sitios</h2>
+      <button id="add" data-text="add">Agregar sitio</button>
+    </div>
+    <p id="page-error" role="alert" hidden></p>
+    <p id="empty" data-text="empty" hidden>Agrega un sitio con dos servidores para comenzar.</p>
+    <section id="sites" class="sites"></section>
+  </main>
+  <dialog id="editor">
+    <form id="site-form">
+      <h2 id="form-title"></h2>
+      <label id="site-label"><span data-text="siteName">Nombre del sitio</span>
+        <input name="site" maxlength="80" required>
+      </label>
+      <fieldset>
+        <legend id="server1"></legend>
+        <label id="name1-label"><span data-text="serverName">Nombre del servidor</span>
+          <input name="name1" maxlength="80" required>
+        </label>
+        <label><span data-text="address">Dirección IPv4</span>
+          <input name="ip1" inputmode="decimal" maxlength="15" required>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend id="server2"></legend>
+        <label id="name2-label"><span data-text="serverName">Nombre del servidor</span>
+          <input name="name2" maxlength="80" required>
+        </label>
+        <label><span data-text="address">Dirección IPv4</span>
+          <input name="ip2" inputmode="decimal" maxlength="15" required>
+        </label>
+      </fieldset>
+      <p id="form-error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="secondary" id="cancel" data-text="cancel">Cancelar</button>
+        <button type="submit" id="save" data-text="save">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
