@@ -1,26 +1,78 @@
-:root { font: 16px system-ui, sans-serif; color: #182237; background: #f4f6fa; }
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #172638;
+  background: #f4f7f9;
+  --ink: #172638;
+  --muted: #526376;
+  --line: #dbe4eb;
+  --accent: #087371;
+  --accent-dark: #065b59;
+}
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
 body { margin: 0; }
-header, main { max-width: 68rem; margin: auto; padding: 1.4rem; }
-header, .toolbar, .actions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
-header { border-bottom: 1px solid #d2dae6; }
-h1, h2, h3 { margin: 0; }
-h1 { font-size: 1.6rem; }
-.sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-top: 1rem; }
-article, dialog { background: white; border: 1px solid #d2dae6; border-radius: .85rem; padding: 1.3rem; overflow-wrap: anywhere; }
-article .actions { justify-content: flex-start; }
-article ul { padding-inline-start: 1.25rem; line-height: 1.65; }
-button, select, input { font: inherit; border: 1px solid #8c9bb0; border-radius: .45rem; padding: .5rem .75rem; }
-button { background: #164982; color: white; border-color: #164982; cursor: pointer; }
-button.secondary { background: white; color: #164982; }
+[hidden] { display: none !important; }
+.shell { width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
+header { background: #10283b; color: white; }
+.top, .hero, .actions, .card-top, .server { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.top { min-height: 70px; }
+.brand { color: inherit; text-decoration: none; font-weight: 700; font-size: 1.12rem; display: flex; align-items: center; gap: 10px; }
+.mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #103638; background: #8fe4d8; font-size: 1.55rem; }
+button, select, input { font: inherit; }
+button, select { border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; background: white; color: var(--ink); }
+button, select { cursor: pointer; }
+button { font-weight: 650; }
+button:hover { background: #edf4f5; }
 button:disabled { opacity: .6; cursor: wait; }
-dialog { width: min(29rem, calc(100% - 2rem)); }
-dialog::backdrop { background: #18223780; }
-form, fieldset, label { display: grid; gap: .55rem; }
-form { gap: .85rem; }
-fieldset { margin: 0; min-width: 0; border: 1px solid #d2dae6; border-radius: .5rem; }
-input { width: 100%; }
-[role="alert"] { color: #9c2424; }
-.result { margin-top: 1rem; }
-.result p { margin: .4rem 0; }
+:focus-visible { outline: 3px solid #129894; outline-offset: 3px; }
+select { color: white; background: #1c394e; border-color: #4a6071; }
+.primary { background: var(--accent); border-color: var(--accent); color: white; }
+.primary:hover { background: var(--accent-dark); }
+.hero { padding: 54px 0 28px; }
+h1 { font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -.045em; line-height: 1.1; margin: 0 0 12px; }
+h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+p { margin: 0; }
+.hero p, .empty p { color: var(--muted); }
+nav { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+nav button { border: 0; border-bottom: 3px solid transparent; background: transparent; border-radius: 0; color: var(--muted); }
+nav button[aria-pressed="true"] { color: var(--accent-dark); border-bottom-color: var(--accent); }
+#sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 16px; }
+.card, .empty, .table-wrap { background: white; border: 1px solid var(--line); border-radius: 14px; }
+.card, .empty { padding: 22px; }
+.card { min-width: 0; }
+.card-top { margin-bottom: 18px; }
+.server { border-top: 1px solid var(--line); padding: 12px 0; }
+.server > div { min-width: 0; overflow-wrap: anywhere; }
+.ip { display: block; margin-top: 4px; color: var(--muted); font: .87rem ui-monospace, Consolas, monospace; }
+.actions { justify-content: flex-end; flex-wrap: wrap; }
+.actions .monitor-active { color: var(--accent-dark); background: #edf5f6; border-color: var(--accent); }
+.monitor-detail { display: block; color: var(--muted); font-size: .82rem; margin-block: 4px; }
+.result { padding: 12px; border-radius: 8px; background: #edf5f6; margin: 4px 0 14px; }
+.status { font-size: .82rem; font-weight: 650; text-align: right; }
+.reply { color: #087056; }
+.no_reply, .execution_error { color: #9b3c25; }
+.empty { grid-column: 1 / -1; min-height: 230px; display: grid; place-content: center; gap: 10px; text-align: center; }
+.empty-icon { color: var(--accent); font-size: 2rem; line-height: 1; }
+.info { display: flex; gap: 10px; color: var(--muted); padding: 18px 0 28px; font-size: .9rem; }
+.notice { background: #fff0e8; color: #89351f; padding: 12px; border-radius: 8px; margin-bottom: 14px; }
+.table-wrap { overflow: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; font-size: .9rem; }
+th, td { padding: 12px; border-bottom: 1px solid var(--line); }
+th { background: #edf3f6; }
+td:first-child { white-space: nowrap; }
+dialog { border: 1px solid var(--line); border-radius: 14px; width: min(470px, calc(100% - 28px)); padding: 24px; color: var(--ink); }
+dialog::backdrop { background: #10283b90; }
+form, #server-fields { display: grid; gap: 14px; }
+fieldset { min-width: 0; display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 8px; }
+legend { font-weight: 650; }
+label { display: grid; gap: 5px; font-size: .9rem; }
+input { width: 100%; padding: 8px; border: 1px solid #a8bac8; border-radius: 6px; color: var(--ink); }
+@media (max-width: 580px) {
+  .shell { width: calc(100% - 28px); }
+  .hero { align-items: flex-start; flex-direction: column; padding-top: 30px; }
+}
+#excel { margin-bottom: 18px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+#excel summary { cursor: pointer; font-weight: 650; }
+#excel .actions { justify-content: flex-start; }
+#excel a { color: var(--accent-dark); }
+#excel-result:empty { display: none; }

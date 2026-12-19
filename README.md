@@ -1,30 +1,46 @@
-# Power validation
+# PowerValidator
 
-App web local para verificar, bajo demanda, la conectividad de dos servidores IPv4 por sitio. Cada verificación consulta ambos servidores en orden, registra el resultado individual y presenta un resumen. Si hay respuesta, al menos un equipo es alcanzable. Si ambos quedan sin respuesta, el estado eléctrico se considera indeterminado.
+Aplicación web local para comprobar por ICMP los servidores IPv4 por sitio. Requiere Windows y Python 3.10 o posterior. Para trabajar con Excel necesita openpyxl y defusedxml.
 
-## Ejecutar en Windows
+Abre PowerShell en la carpeta que contiene `PowerValidator.py` y ejecuta:
 
-Necesitas Python 3.10 o posterior y acceso de red a los servidores, por ejemplo mediante la VPN correspondiente. La app solo usa la biblioteca estándar de Python.
+```powershell
+py -3 -m pip install -r requirements.txt
+py -3 PowerValidator.py
+```
 
-1. Descomprime el ZIP en una carpeta donde puedas guardar archivos.
-2. Abre PowerShell en la carpeta que contiene `app.py` y ejecuta:
+Abre [http://127.0.0.1:5000](http://127.0.0.1:5000). Para detener el servidor, presiona Ctrl+C.
 
-   ```powershell
-   py -3 app.py
-   ```
+Agrega un sitio con dos servidores iniciales. En la tarjeta del sitio, selecciona **Agregar servidor**, escribe su nombre y dirección IPv4 y pulsa **Guardar**. Puedes editar los servidores desde **Editar configuración**. **Verificar sitio** comprueba todos los servidores en orden. Si al menos uno responde por ICMP, la tarjeta muestra **Hay energía en el sitio** y el número de servidores que respondieron. Si ninguno responde, el estado eléctrico queda indeterminado.
 
-   Si tu instalación usa el comando `python`, ejecuta `python app.py`.
+La versión 2 guarda los sitios, servidores e intentos de ping en `power_validation.sqlite3`, junto a `PowerValidator.py`. En el primer arranque importa `sites.csv` y `ping_log.csv` si existen. Los conserva como respaldo. Los archivos `*.example.csv` contienen datos ficticios. El selector recuerda el idioma en el navegador.
 
-3. Abre [http://127.0.0.1:5000](http://127.0.0.1:5000) en el navegador.
-4. Agrega un sitio con los nombres y las IPv4 de ambos servidores. Pulsa **Verificar sitio** para probarlos. Usa **Editar IPs** para corregir direcciones y el selector superior derecho para alternar entre español e inglés.
-5. Para detener la app, pulsa Ctrl+C en PowerShell. Ejecuta una instancia a la vez.
+Pulsa **Automático** en un sitio para comprobar sus servidores de inmediato y cada 60 segundos. Pulsa **Detener** para detener el monitoreo. Puedes cerrar el navegador y dejar `PowerValidator.py` en ejecución. Después de reiniciar la aplicación, vuelve a activar los sitios que quieras monitorear.
 
-Para probar un resultado mixto, usa primero `127.0.0.1` y luego una IP de tu red que sepas que no responde a ICMP. Invierte las direcciones con **Editar IPs** para comprobar el caso contrario. Los equipos que bloquean ICMP pueden aparecer sin respuesta aunque estén encendidos.
+En modo automático, la tarjeta muestra el último intento y la última respuesta de cada servidor. El estado cambia a **Sin respuesta** tras tres comprobaciones consecutivas sin respuesta y vuelve a **Responde** en cuanto se recibe una. El historial registra todos los intentos.
 
-## Archivos CSV
 
-- `sites.csv` se crea al guardar el primer sitio. Al reiniciar la app, se recuperan los sitios guardados.
-- `ping_log.csv` se crea al verificar el primer sitio. Almacena la hora local de Windows al inicio de cada intento (incluido el desfase UTC), un identificador común para los dos intentos, el sitio, servidor, IP, estado y duración total en milisegundos. Los estados son `reply`, `no_reply` y `execution_error`.
-- Los archivos `*.example.csv` contienen ejemplos ficticios. El repositorio puede incluir estos ejemplos. `.gitignore` excluye los CSV reales. Mantén cerrados los CSV en Excel mientras la app los actualiza.
+## Precargar sitios desde Excel
 
-El contenido de esta carpeta está listo para agregarse a un repositorio de GitHub.
+En **Sitios → Excel (.xlsx)** descarga la plantilla vacía o los sitios actuales. Conserva los encabezados de la primera hoja y escribe una fila por servidor, sin fórmulas.
+
+| Sitio | Servidor | IPv4 |
+| --- | --- | --- |
+| Norte | Equipo 1 | 192.0.2.10 |
+| Norte | Equipo 2 | 192.0.2.11 |
+
+Guarda el archivo y pulsa **Importar Excel**. La selección inicia la carga. Se pueden importar hasta 10 000 filas de datos y 2 MB. Se agrupa por nombre de sitio sin distinguir mayúsculas. Se agregan sitios y servidores nuevos, incluso sitios con un solo servidor. Los duplicados exactos se omiten. Un nombre de sitio ambiguo, una IPv4 inválida o un conflicto de nombre o IP dentro del sitio cancela toda la carga. Para modificar o eliminar servidores usa **Editar configuración**.
+
+## Consultar la API y practicar SQL
+
+- `GET /api/sites` devuelve los sitios con sus servidores.
+- `GET /api/history` devuelve los intentos más recientes primero. Puedes combinar `site_id`, `status` (`reply`, `no_reply` o `execution_error`), `from` (inclusive), `to` (exclusivo) y `limit` (entre 1 y 10 000). Usa fechas ISO 8601. Las fechas sin zona horaria se interpretan en UTC.
+- `GET /api/history/summary` devuelve el total de intentos, el número de respuestas y el porcentaje de respuesta por sitio. El porcentaje es `null` si todavía no hay intentos asociados.
+
+Abre [este ejemplo de historial filtrado](http://127.0.0.1:5000/api/history?status=no_reply&limit=10) con la aplicación en ejecución. Los intentos importados se asocian a un sitio cuando su nombre coincide con un único sitio importado. Los demás aparecen en el historial general.
+
+Con Python 3.12 o posterior, puedes ejecutar una consulta SQL desde PowerShell.
+
+```powershell
+py -3 -m sqlite3 power_validation.sqlite3 "SELECT sites.name, COUNT(ping_attempts.id) AS attempts FROM sites LEFT JOIN ping_attempts ON sites.id = ping_attempts.site_id GROUP BY sites.id, sites.name;"
+```

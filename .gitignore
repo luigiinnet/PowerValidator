@@ -1,4 +1,10 @@
 /sites.csv
 /ping_log.csv
-/.venv/
-__pycache__/
+/__pycache__/
+/power_validation.sqlite3
+/power_validation.sqlite3-journal
+
+# Exportaciones locales y archivos auxiliares de SQLite
+*.[xX][lL][sS][xX]
+/power_validation.sqlite3-wal
+/power_validation.sqlite3-shm

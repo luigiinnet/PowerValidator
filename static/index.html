@@ -3,55 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Power validation</title>
-  <link rel="stylesheet" href="/static/style.css">
-  <script defer src="/static/app.js"></script>
+  <title>PowerValidator</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
-  <header><h1>Power validation</h1>
-    <select id="language" aria-label="Idioma / Language">
-      <option value="es">Español</option><option value="en">English</option>
+  <header><div class="shell top">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">ϟ</span> PowerValidator</a>
+    <select id="language" aria-label="Idioma">
+      <option value="es" lang="es">Español</option>
+      <option value="en" lang="en">English</option>
+      <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
     </select>
-  </header>
-  <main>
-    <div class="toolbar">
-      <h2 data-text="sites">Sitios</h2>
-      <button id="add" data-text="add">Agregar sitio</button>
-    </div>
-    <p id="page-error" role="alert" hidden></p>
-    <p id="empty" data-text="empty" hidden>Agrega un sitio con dos servidores para comenzar.</p>
-    <section id="sites" class="sites"></section>
+  </div></header>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <h1 data-t="title">Conectividad de sitios</h1>
+        <p data-t="intro">Comprueba por ICMP los servidores IPv4 de cada sitio.</p>
+      </div>
+      <button id="add" class="primary"><span aria-hidden="true">＋</span> <span data-t="add">Agregar sitio</span></button>
+    </section>
+    <nav aria-label="Vistas" id="views">
+      <button id="show-sites" aria-pressed="true" data-t="sites">Sitios</button>
+      <button id="show-history" aria-pressed="false" data-t="history">Historial</button>
+    </nav>
+    <p class="notice" role="status" id="notice" hidden></p>
+    <details id="excel">
+      <summary>Excel (.xlsx)</summary>
+      <p data-t="excelHelp"></p>
+      <div class="actions">
+        <a href="/api/template.xlsx" download="plantilla.xlsx" data-t="template"></a>
+        <a href="/api/sites.xlsx" download="sitios.xlsx" data-t="exportSites"></a>
+        <input type="file" id="workbook" accept=".xlsx" hidden>
+        <button id="import" data-t="importSites"></button>
+      </div>
+      <p role="status" id="excel-result"></p>
+    </details>
+    <section id="sites" aria-label="Sitios"></section>
+    <section id="history" aria-label="Historial" hidden></section>
+    <aside class="info"><span aria-hidden="true">ⓘ</span><span data-t="disclaimer">La app indica que hay energía en el sitio cuando al menos un servidor responde por ICMP.</span></aside>
   </main>
-  <dialog id="editor">
+  <dialog id="editor" aria-labelledby="form-title">
     <form id="site-form">
       <h2 id="form-title"></h2>
-      <label id="site-label"><span data-text="siteName">Nombre del sitio</span>
-        <input name="site" maxlength="80" required>
-      </label>
-      <fieldset>
-        <legend id="server1"></legend>
-        <label id="name1-label"><span data-text="serverName">Nombre del servidor</span>
-          <input name="name1" maxlength="80" required>
-        </label>
-        <label><span data-text="address">Dirección IPv4</span>
-          <input name="ip1" inputmode="decimal" maxlength="15" required>
-        </label>
-      </fieldset>
-      <fieldset>
-        <legend id="server2"></legend>
-        <label id="name2-label"><span data-text="serverName">Nombre del servidor</span>
-          <input name="name2" maxlength="80" required>
-        </label>
-        <label><span data-text="address">Dirección IPv4</span>
-          <input name="ip2" inputmode="decimal" maxlength="15" required>
-        </label>
-      </fieldset>
-      <p id="form-error" role="alert" hidden></p>
-      <div class="actions">
-        <button type="button" class="secondary" id="cancel" data-text="cancel">Cancelar</button>
-        <button type="submit" id="save" data-text="save">Guardar</button>
-      </div>
+      <label id="name-field"><span data-t="siteName">Nombre del sitio</span><input name="name" maxlength="120" required></label>
+      <div id="server-fields"></div>
+      <p id="form-error" class="notice" role="alert" hidden></p>
+      <div class="actions"><button type="button" id="cancel" data-t="cancel">Cancelar</button><button class="primary" id="save" data-t="save">Guardar</button></div>
     </form>
   </dialog>
+  <template id="server-fields-template">
+    <fieldset>
+      <legend></legend>
+      <label><span data-t="serverName"></span><input maxlength="120" required></label>
+      <label><span data-t="ip"></span><input placeholder="192.0.2.10" maxlength="15" required></label>
+    </fieldset>
+  </template>
 </body>
 </html>
